@@ -12,7 +12,7 @@
 <x-dc>
 <helmet>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <script src="./udongji-nav.js?v=133"></script>
+  <script src="./udongji-nav.js?v=134"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root { --bg:#F2F4F8; --card:#fff; --card-2:#F6F8FC; --line:#E4E8F0; --line-2:#EEF1F6; --text:#171C2B; --text-2:#58627A; --text-3:#8C95A8; --blue:#3D5AF1; --blue-d:#2E48D6; --blue-2:#EEF1FE; --green:#1E9E66; --green-2:#E5F6EE; --red:#D93A4A; --red-2:#FDECEE; --amber:#B7791F; --amber-2:#FFF5E0; --shadow:0 1px 2px rgba(20,27,45,.04),0 6px 20px rgba(20,27,45,.05); --r:14px; --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; }
@@ -94,7 +94,7 @@
     .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </helmet>
-<udongji-nav current="admin" page-v="133"></udongji-nav>
+<udongji-nav current="admin" page-v="134"></udongji-nav>
 <div class="page">
   <div class="bar">
     <div class="brand"><span class="mark">!</span><div><b>{{ myRoleLabel }}</b><small>{{ email }}</small></div></div>
@@ -173,8 +173,8 @@
     <div class="msg {{ msgCls }}">{{ msg }}</div>
   </div>
   <div class="card">
-    <div class="gs-head"><h3>슬랙 CS 알림 (셀프 접수 수정)</h3><span class="status {{ csStatusCls }}">{{ csStatus }}</span></div>
-    <p class="hint">고객이 접수 페이지에서 제출한 뒤 사진이나 정보를 <b>수정</b>하면 이 채널로 알려줘요 (이름·매장·접수번호·바뀐 항목 이름). 새 접수 알림은 위 채널로 그대로 갑니다. CS 채널용 <b>Incoming Webhook URL</b>을 따로 만들어 붙여 넣으세요. 비워 두면 수정 알림은 어디에도 보내지 않아요 (고객 메모에는 남습니다).</p>
+    <div class="gs-head"><h3>슬랙 CS 알림 (셀프 접수 도착·수정)</h3><span class="status {{ csStatusCls }}">{{ csStatus }}</span></div>
+    <p class="hint">고객이 접수 페이지에서 서류를 <b>제출</b>하거나, 제출한 뒤 사진·정보를 <b>수정</b>하면 이 채널로 알려줘요 (이름·매장·접수번호·바뀐 항목 이름). 위 채널은 새 상담신청만 받아요. CS 채널용 <b>Incoming Webhook URL</b>을 따로 만들어 붙여 넣으세요. 비워 두면 접수 도착 알림은 위 채널로 대신 가고, 수정 알림은 어디에도 보내지 않아요 (고객 메모에는 남습니다).</p>
     <div class="frm"><input type="password" style="flex:1 1 320px" placeholder="https://hooks.slack.com/services/…" value="{{ csUrl }}" onInput="{{ onCsUrl }}"><button type="button" class="btn primary" onClick="{{ saveCs }}" disabled="{{ busy }}">저장</button><button type="button" class="btn" onClick="{{ testCs }}" disabled="{{ busy }}">테스트 알림</button></div>
   </div>
   </sc-if>
@@ -311,8 +311,8 @@ class Component extends DCLogic {
       slUrl, onSlUrl: e => this.setState({ slUrl: e.target.value }),
       csUrl, onCsUrl: e => this.setState({ csUrl: e.target.value }),
       csStatus: slCfg.csWebhookUrl ? '알림 켜짐' : '알림 꺼짐', csStatusCls: slCfg.csWebhookUrl ? '' : 'off',
-      saveCs: async () => { if (!lib) return; const u = csUrl.trim(); if (u && !/^https:\/\/hooks\.slack\.com\//.test(u)) { this.say('슬랙 Webhook URL은 https://hooks.slack.com/ 으로 시작해요', 'err'); return; } this.setState({ busy: true }); try { await lib.setSlackConfig({ csWebhookUrl: u }); this.say(u ? '저장했어요. 다음 수정부터 CS 채널로 알림이 가요.' : 'CS 알림을 껐어요.', 'ok'); await this.load(); } catch (e) { this.say('저장 실패: ' + e.message, 'err'); } this.setState({ busy: false }); },
-      testCs: async () => { const u = csUrl.trim(); if (!/^https:\/\/hooks\.slack\.com\//.test(u)) { this.say('먼저 Webhook URL을 넣어주세요', 'err'); return; } try { await fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ text: ':pencil2: *테스트 알림* — 우동지 CRM 셀프 접수 수정 알림이 이 채널로 연결됐어요.' }) }); this.say('보냈어요. 슬랙 채널을 확인하세요.', 'ok'); } catch (e) { this.say('실패: ' + e.message, 'err'); } },
+      saveCs: async () => { if (!lib) return; const u = csUrl.trim(); if (u && !/^https:\/\/hooks\.slack\.com\//.test(u)) { this.say('슬랙 Webhook URL은 https://hooks.slack.com/ 으로 시작해요', 'err'); return; } this.setState({ busy: true }); try { await lib.setSlackConfig({ csWebhookUrl: u }); this.say(u ? '저장했어요. 다음 접수·수정부터 CS 채널로 알림이 가요.' : 'CS 알림을 껐어요.', 'ok'); await this.load(); } catch (e) { this.say('저장 실패: ' + e.message, 'err'); } this.setState({ busy: false }); },
+      testCs: async () => { const u = csUrl.trim(); if (!/^https:\/\/hooks\.slack\.com\//.test(u)) { this.say('먼저 Webhook URL을 넣어주세요', 'err'); return; } try { await fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ text: ':pencil2: *테스트 알림* — 우동지 CRM 셀프 접수 도착·수정 알림이 이 채널로 연결됐어요.' }) }); this.say('보냈어요. 슬랙 채널을 확인하세요.', 'ok'); } catch (e) { this.say('실패: ' + e.message, 'err'); } },
       slStatus: slCfg.webhookUrl ? '알림 켜짐' + (slCfg.updatedAt ? ' · ' + fmt(slCfg.updatedAt) : '') : '알림 꺼짐', slStatusCls: slCfg.webhookUrl ? '' : 'off',
       saveSl: async () => { if (!lib) return; const u = slUrl.trim(); if (u && !/^https:\/\/hooks\.slack\.com\//.test(u)) { this.say('슬랙 Webhook URL은 https://hooks.slack.com/ 으로 시작해요', 'err'); return; } this.setState({ busy: true }); try { await lib.setSlackConfig({ webhookUrl: u }); this.say(u ? '저장했어요. 다음 신청부터 알림이 가요.' : '알림을 껌어요.', 'ok'); await this.load(); } catch (e) { this.say('저장 실패: ' + e.message, 'err'); } this.setState({ busy: false }); },
       testSl: async () => { const u = slUrl.trim(); if (!/^https:\/\/hooks\.slack\.com\//.test(u)) { this.say('먼저 Webhook URL을 넣어주세요', 'err'); return; } try { await fetch(u, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ text: ':bell: *테스트 알림* — 우동지 CRM 신규문의 알림이 연결됐어요.' }) }); this.say('보냈어요. 슬랙 채널을 확인하세요.', 'ok'); } catch (e) { this.say('실패: ' + e.message, 'err'); } },
