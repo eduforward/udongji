@@ -593,9 +593,10 @@ const PIN_KEY = 'udj_apply_pin_' + CODE;
 let PIN = ''; try { PIN = (!DEMO && CODE && sessionStorage.getItem(PIN_KEY)) || ''; } catch (e) {}
 const api = (op, extra) => API + '?op=' + op + '&c=' + enc(CODE) + (PIN ? '&p=' + enc(PIN) : '') + (extra || '');
 const D = (id, name, hint, o) => Object.assign({ id, name, hint, group: /^photo_/.test(id) ? 'photo' : 'doc' }, o || {});
+const BIZ_HINT = '가리는 부분 없이 전체가 나오게, 빛 반사 없이';   // 사업자등록증은 발급일 무관 (3개월 이내가 필요한 건 사업자등록증명원뿐)
 function demoInfo(kind){
   const corp = kind === 'corp';
-  const docs = [D('biz','사업자등록증','가리는 부분 없이 전체가 나오게, 빛 반사 없이'), D('idcard','대표자 신분증','주민등록증 또는 운전면허증 (여권 불가) · 신분증 전체가 선명하게'), D('bank','통장 사본 (정산 계좌)', corp ? '법인 명의 통장만 가능 · 은행·계좌번호·예금주가 보이게' : '은행·계좌번호·예금주가 보이는 첫 장 · 모바일 캡처 가능'), D('license','영업신고증 / 인허가증','음식점·카페·미용·학원 등 인허가 업종만 해당',{optional:true})];
+  const docs = [D('biz','사업자등록증',BIZ_HINT), D('idcard','대표자 신분증','주민등록증 또는 운전면허증 (여권 불가) · 신분증 전체가 선명하게'), D('bank','통장 사본 (정산 계좌)', corp ? '법인 명의 통장만 가능 · 은행·계좌번호·예금주가 보이게' : '은행·계좌번호·예금주가 보이는 첫 장 · 모바일 캡처 가능'), D('license','영업신고증 / 인허가증','음식점·카페·미용·학원 등 인허가 업종만 해당',{optional:true})];
   if (corp) docs.push(D('photo_bldg','매장 외관','매장 외관 전체가 나오게',{single:true}), D('photo_entry','실내가 보이는 입구','출입문을 열어 내부가 보이도록',{single:true}), D('photo_addr','도로명주소 표지판','건물 도로명주소 표지판이 또렷하게',{single:true}), D('photo_in','매장 내부 전체','매장 내부 전체가 나오도록',{single:true}), D('photo_biz','업종 확인','판매상품 · 테이블 · 계산대 · 메뉴판 등',{single:true}), D('lease','임대차계약서','도로명주소 표지판을 찍을 수 없는 경우에만',{optional:true}), D('corp_reg','법인등기부등본','3개월 이내 발급본'), D('corp_seal','법인 인감증명서','3개월 이내 발급본'), D('corp_share','주주명부',''), D('corp_owner','법인 소유지배자 확인서','서식은 담당자가 카카오톡으로 보내드려요. 작성 후 올려 주세요',{optional:true}), D('joint_poa','공동대표자 가맹점 가입 동의 및 위임장','서식은 담당자가 카카오톡으로 보내드려요. 작성 후 올려 주세요',{optional:true}), D('joint_acct','공동대표자 결제계좌 이용 신청 동의서','서식은 담당자가 카카오톡으로 보내드려요',{optional:true}), D('joint_id','공동대표자 신분증','주민등록증 또는 운전면허증 · 전체가 선명하게'));
   else docs.push(D('photo_out','간판 포함 매장 외관','사업자등록증 상 상호명이 보이도록',{single:true}), D('photo_entry','실내가 보이는 입구','출입문을 열어 내부가 보이도록',{single:true}), D('photo_in','매장 내부 전체','매장 내부 전체가 나오도록',{single:true}), D('photo_biz','업종 확인','판매상품 · 테이블 · 계산대 · 메뉴판 등',{single:true}));
   const base = { ok:true, name: corp ? '홍길동' : '김우동', store: corp ? '(주)우동지푸드' : '우동지 커피', type:{ isNew:false, corp, joint:corp, sign: corp ? '없음' : '있음' }, revenue:'', color:'', docs, got:{}, submittedAt:'' };
@@ -649,6 +650,7 @@ $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDe
 function setup(){
   if (DEMO) $('#demoBar').hidden = false;
   form.hidden = false; $('#dock').hidden = false;
+  INFO.docs.forEach(x => { if (x.id === 'biz') x.hint = BIZ_HINT; });   // 서버가 예전 문구를 내려줘도 화면에는 새 문구로
   DOCS = INFO.docs.filter(x => x.group !== 'photo'); PHOTOS = INFO.docs.filter(x => x.group === 'photo');
   const t = INFO.type || {};
   if (INFO.name){ $('#name').value = INFO.name; $('#who').hidden = false; $('#whoText').textContent = INFO.name + ' 대표님 전용 접수 페이지' + (INFO.store ? ' · ' + INFO.store : ''); }
